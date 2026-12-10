@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "tlm/telemetry.hpp"
+#include "tlm/space_packet.hpp"
 
 namespace {
 
@@ -68,7 +69,36 @@ TEST(PowerTelemetry, DecodesSmallValues) {
     EXPECT_EQ(decoded->battery_mv, 1);
     EXPECT_EQ(decoded->current_ma, 256);
     
+}
 
+// The full path a reading takes: spacecraft encodes and wraps it in a packet,
+// ground unwraps the packet and decodes the reading.
+TEST(PowerTelemetry, SurvivesAPacketRoundTrip) {
+    // 1. Arrange: the reading the "spacecraft" measured.
+    const tlm::PowerTelemetry original{27300, 1150};
+
+    // 2. Send side: reading -> 4 payload bytes -> complete packet bytes.
+    const auto payload = tlm::encode_power(original);
+    const auto packet_bytes = tlm::encode_packet(tlm::PacketType::Telemetry,
+                                                 tlm::kPowerApid,
+                                                 /*sequence_count=*/7,
+                                                 payload);
+
+    // 3. Receive side: check and unpack the packet.
+    const auto result = tlm::decode_packet(packet_bytes);
+
+    // 4. Assert. If the packet itself was rejected, nothing below makes sense.
+    ASSERT_EQ(result.status, tlm::DecodeStatus::Ok);
+
+    // check the APID in the packet's header is kPowerApid.
+    ASSERT_EQ(result.packet.header.apid, tlm::kPowerApid);
+
+    // decode_power the packet's payload, then check it holds a value
+    const auto decoded = tlm::decode_power(result.packet.payload);
+    ASSERT_TRUE(decoded.has_value());
+    // and both fields match `original` (like the RoundTrip test above).
+    EXPECT_EQ(decoded->battery_mv, original.battery_mv);
+    EXPECT_EQ(decoded->current_ma, original.current_ma);
 }
 
 }  // namespace
