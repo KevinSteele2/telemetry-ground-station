@@ -15,6 +15,7 @@ set(TLM_WARNINGS -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion)
 add_library(tlm
     src/crc16.cpp
     src/space_packet.cpp
+    src/telemetry.cpp
 )
 target_include_directories(tlm PUBLIC include)
 target_compile_options(tlm PRIVATE ${TLM_WARNINGS})
@@ -36,6 +37,7 @@ enable_testing()
 add_executable(tlm_tests
     tests/test_crc16.cpp
     tests/test_space_packet.cpp
+    tests/test_telemetry.cpp
 )
 target_link_libraries(tlm_tests PRIVATE tlm GTest::gtest_main)
 target_compile_options(tlm_tests PRIVATE -Wall -Wextra)
