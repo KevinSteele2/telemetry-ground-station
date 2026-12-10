@@ -13,6 +13,7 @@ were corrupted or truncated on the way down.
 | Part | State |
 |---|---|
 | Packet library: CCSDS primary header, CRC-16, validation | Done, 21 tests |
+| Power telemetry: battery voltage and current, encode/decode (APID `0x100`) | Done, 6 tests |
 | Spacecraft simulator: sends telemetry over UDP | Planned |
 | Ground station receiver: decodes packets, tracks lost and corrupted packets | Planned |
 | Live telemetry display and limit alarms | Planned |
@@ -87,6 +88,9 @@ GitHub Actions runs the same build and tests on Linux for every push.
 - **Corruption:** every single-bit flip in the payload and CRC is detected.
   Truncated packets, extra bytes and wrong version numbers are each rejected
   with the right status.
+- **Telemetry payloads:** power readings are checked against hand-worked
+  bytes, round-tripped through encode and decode, tested at `0` and `65535`,
+  and rejected when the payload is the wrong size.
 
 ## Project layout
 
