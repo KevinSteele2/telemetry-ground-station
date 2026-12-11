@@ -20,6 +20,12 @@ add_library(tlm
 target_include_directories(tlm PUBLIC include)
 target_compile_options(tlm PRIVATE ${TLM_WARNINGS})
 
+# ---------- Programs ----------
+# The spacecraft simulator: makes up telemetry and (later) sends it over UDP.
+add_executable(spacecraft_sim apps/spacecraft_sim.cpp)
+target_link_libraries(spacecraft_sim PRIVATE tlm)
+target_compile_options(spacecraft_sim PRIVATE ${TLM_WARNINGS})
+
 # ---------- Tests ----------
 # GoogleTest is downloaded at configure time, pinned to one release, so every
 # machine (and CI) builds against the same version.
