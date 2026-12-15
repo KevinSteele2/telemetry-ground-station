@@ -13,8 +13,8 @@ were corrupted or truncated on the way down.
 | Part | State |
 |---|---|
 | Packet library: CCSDS primary header, CRC-16, validation | Done, 21 tests |
-| Power telemetry: battery voltage and current, encode/decode (APID `0x100`) | Done, 6 tests |
-| Spacecraft simulator: sends telemetry over UDP | Planned |
+| Power telemetry: battery voltage and current, encode/decode (APID `0x100`) | Done, 7 tests |
+| Spacecraft simulator: generates power readings and packets once per second | In progress: prints packets, UDP sending next |
 | Ground station receiver: decodes packets, tracks lost and corrupted packets | Planned |
 | Live telemetry display and limit alarms | Planned |
 
@@ -79,6 +79,19 @@ ctest --test-dir build --output-on-failure   # run the tests
 
 GitHub Actions runs the same build and tests on Linux for every push.
 
+To run the spacecraft simulator (stop it with Ctrl+C):
+
+```sh
+./build/spacecraft_sim
+```
+
+Each second it prints a power reading and the packet bytes that carry it:
+
+```
+seq 1   battery 28095 mV   current 1416 mA
+01 00 c0 01 00 05 6d bf 05 88 43 f4
+```
+
 ## Tests
 
 - **Known bytes:** headers are checked against byte values worked out by hand
@@ -90,13 +103,15 @@ GitHub Actions runs the same build and tests on Linux for every push.
   with the right status.
 - **Telemetry payloads:** power readings are checked against hand-worked
   bytes, round-tripped through encode and decode, tested at `0` and `65535`,
-  and rejected when the payload is the wrong size.
+  and rejected when the payload is the wrong size. One test sends a reading
+  through the full path: payload, packet, decoded packet, reading.
 
 ## Project layout
 
 ```
 include/tlm/     public headers
 src/             packet library implementation
+apps/            programs built on the library (spacecraft simulator)
 tests/           GoogleTest unit tests
 .github/         CI workflow
 ```

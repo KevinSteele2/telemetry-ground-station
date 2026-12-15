@@ -10,6 +10,7 @@
 #include <iostream>
 #include <random>
 #include <thread>
+#include <iomanip>
 
 #include "tlm/space_packet.hpp"
 #include "tlm/telemetry.hpp"
@@ -29,12 +30,23 @@ int main() {
         tlm::PowerTelemetry reading;
         reading.battery_mv = static_cast<std::uint16_t>(battery_mv);
         reading.current_ma = static_cast<std::uint16_t>(1400 + current_noise(rng));
+        const auto payload = tlm::encode_power(reading);
+        const auto packet_bytes = tlm::encode_packet(tlm::PacketType::Telemetry,
+                                                 tlm::kPowerApid,
+                                                 sequence_count,
+                                                 payload);
 
         std::cout << "seq " << sequence_count
                   << "   battery " << reading.battery_mv << " mV"
                   << "   current " << reading.current_ma << " mA"
                   << std::endl;
-        
+                  
+        for (std::uint8_t byte : packet_bytes) {
+            std::cout << std::hex << std::setw(2) << std::setfill('0')
+                    << static_cast<int>(byte) << ' ';
+        }
+        std::cout << std::dec << std::endl;
+
         if (battery_mv > 22000){
             battery_mv -= 5;  // drains a little every second
         };
