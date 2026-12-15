@@ -1,7 +1,7 @@
 // Spacecraft simulator.
 //
-// Step 1: makes up power readings and prints one per second.
-// Later steps wrap each reading in a packet and send it over UDP.
+// Step 1: makes up power readings and wraps them in a CCSDS packet, prints one per second
+// Next: send the packets over UDP
 //
 // Stop it with Ctrl+C.
 
